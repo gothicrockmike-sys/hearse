@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Hearse stream source: Break</title>
+<!-- Use this file as the source in Streamlabs or OBS (Browser Source, Local file). It shows Hearse when Hearse is
+     running and nothing at all when it is not. The order you open things in does not matter. -->
+<style>html,body{margin:0;height:100%;background:transparent;overflow:hidden}iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:transparent;opacity:0}iframe.on{opacity:1}</style>
+<body><script>
+const PAGE='/break',PORTS=[16888,16889,16888,16890];   // Hearse moves up a port if 16888 is taken
+let f=null,tries=0,started=0,beat=0;
+// A fresh, invisible frame each time. A browser error page can never send the message below, so it can never be shown.
+function load(){if(f)f.remove();f=document.createElement('iframe');f.allow='autoplay';f.src='http://localhost:'+PORTS[tries++%PORTS.length]+PAGE;started=Date.now();beat=0;document.body.append(f);}
+addEventListener('message',e=>{if(!f||e.source!==f.contentWindow||!e.data||typeof e.data.hearse!=='boolean')return;beat=Date.now();f.classList.toggle('on',e.data.hearse);});
+setInterval(()=>{const t=Date.now();if(beat?t-beat>6000:t-started>4000){load();}},500);
+load();
+</script></body></html>
