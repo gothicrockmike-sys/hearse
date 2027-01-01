@@ -1,5 +1,6 @@
+import {MORE} from './more.js';
 // The bar. Every drink is a see-through vessel with real liquid inside, so it can empty, get sipped and be poured full again.
-const O='#17101f';
+const O='#12151b';
 const L=(d,w=3,c=O,x='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" ${x}/>`,F=(d,f,x='')=>`<path d="${d}" fill="${f}" ${x}/>`,C=(x,y,r,f,e='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`;
 // in = the inside of the vessel, top and bot = where a full and an empty drink sit, back and front = drawn behind and over the liquid
 const V={
@@ -41,8 +42,8 @@ export const DRINKS={
  slush:D('Blue slushie','dome','#3f9ff0',{foam:'#a5d8ff',grain:1,mid:straw('#ff5a4d')}),
  juice:D('Juice box','box','#ffb02e',{shell:['#e84a65','#ffd95c'],mid:''}),
  milk:D('Milk','glass','#f8f4ea',{foam:'#ffffff'}),
- potion:D('Mystery potion','flask','#7dff9a',{fizz:12,foam:'#c8ffd4'}),
- blood:D('Vampire’s usual','goblet','#a80f22',{foam:'#d43a4c'}),
+ potion:D('Health potion','flask','#7dff9a',{fizz:12,foam:'#c8ffd4'}),
+ punch:D('Victory punch','goblet','#ff6a3d',{foam:'#ffb08a',fizz:8}),
 };
 const SHELL={can:c=>F('M32 22H88L94 32V126L88 136H32L26 126V32Z',c[0])+F('M32 22H88L91 27H29Z','#c9d0e0')+F('M32 136H88L91 131H29Z','#c9d0e0')+F('M66 40 44 82H57L50 118 78 72H63L72 40Z',c[1],'opacity=".95"')+L('M34 36V122',3,'#ffffff40'),
  box:c=>F('M26 34H94V137H26Z',c[0])+F('M26 34H94V52H26Z',c[1])+L('M70 34V12L84 4',7)+L('M70 34V12L84 4',3.4,'#fff')};
@@ -61,3 +62,4 @@ export class Drink{
  // level goes from 1 (full) to 0 (empty)
  set(l,{pour=false,sip=false}={}){l=Math.max(0,Math.min(1,l));if(l!==this.level){this.level=l;this.lv.style.transform=`translateY(${(this.v.top+(1-l)*(this.v.bot-this.v.top)).toFixed(1)}px)`;this.el.classList.toggle('mt',l<.04);}this.el.classList.toggle('pouring',pour);if(sip){this.cup.classList.remove('sip');void this.cup.getBoundingClientRect();this.cup.classList.add('sip');}}
 }
+Object.assign(DRINKS,MORE.DRINKS);

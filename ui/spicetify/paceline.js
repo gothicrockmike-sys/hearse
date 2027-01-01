@@ -1,9 +1,9 @@
-// NAME: Hearse
-// AUTHOR: Hearse
-// DESCRIPTION: Shows what you are playing in the Hearse timer, and lets Hearse play, pause and skip.
-// Written by Hearse. It only talks to Hearse on this computer.
-(function hearse() {
-  if (!window.Spicetify?.Player) return void setTimeout(hearse, 400);
+// NAME: Paceline
+// AUTHOR: Paceline
+// DESCRIPTION: Shows what you are playing in the Paceline timer, and lets Paceline play, pause and skip.
+// Written by Paceline. It only talks to Paceline on this computer.
+(function paceline() {
+  if (!window.Spicetify?.Player) return void setTimeout(paceline, 400);
   const P = Spicetify.Player, url = "ws://localhost:%PORT%/spotify?k=%KEY%";
   let ws = null, wait = 2000, last = "", sent = 0, told = "";
   const safe = (f, z = null) => { try { return f() ?? z; } catch { return z; } };

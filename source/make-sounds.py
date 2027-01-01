@@ -1,7 +1,7 @@
 import numpy as np,os,sys
 from scipy.signal import butter,sosfilt,fftconvolve
 from scipy.io import wavfile
-SR=44100;rng=np.random.default_rng(13);OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','ui','s')
+SR=44100;rng=np.random.default_rng(13);OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','ui','s');ONLY=sys.argv[1:]
 T=lambda d:np.arange(int(d*SR))/SR
 def bp(x,lo=None,hi=None,o=2):
     if lo and hi:s=butter(o,[lo,hi],'band',fs=SR,output='sos')
@@ -67,19 +67,20 @@ def clack(p=1,g=1):
     d=.09;t=T(d);return g*(bp(noise(d),1500*p,6500)*np.exp(-t/.006)*1.1+.7*np.sin(2*np.pi*310*p*t)*np.exp(-t/.014)+.35*np.sin(2*np.pi*1750*p*t)*np.exp(-t/.01))
 ding=lambda f=2100,d=1.1:sum(a*np.sin(2*np.pi*f*r*T(d))*np.exp(-T(d)/k) for r,a,k in[(1,.8,.38),(2.41,.3,.16),(3.9,.15,.07)])
 K={}
-# ---- Graveyard: coffin knocks, church bells, organ
-g={}
-g['start']=verb(mix(1.5,(0,.9,bell(110,1.5,.8,.6)),(0,.5,knock(90))),1.6,.45)
-g['split']=verb(mix(.75,(0,.85,knock(165)),(.085,.6,knock(140)),(.09,.5,glass(N(76),.6))),.9,.25,tail=.35)
-g['behind']=verb(mix(.75,(0,.9,knock(105)),(.1,.6,knock(84)),(.1,.42,bell(N(56),.6,.3,.3)),(.22,.38,bell(N(55),.5,.3,.3))),.9,.28,tail=.4)
-g['gold']=verb(mix(1.2,(0,.55,knock(165)),*[(.05+i*.06,.5,glass(N(m),.8)) for i,m in enumerate([69,72,76,81,84,88])]),1.5,.42)
-g['undo']=verb(sweep(.38,3200,420,.35)*1.6,.6,.2,tail=.25);g['skip']=verb(sweep(.38,420,3600,.6)*1.6,.6,.2,tail=.25)
-g['pause']=verb(mix(.5,(0,.5,glass(N(69),.4)),(.1,.8,sweep(.3,1600,250,.15))),.8,.25,tail=.3)
-g['resume']=verb(mix(.6,(0,.8,sweep(.2,900,5200,.7)),(.16,.5,glass(N(74),.4))),.8,.25,tail=.3)
-t=T(.7);g['reset']=verb(mix(.9,(0,1.1,np.sin(2*np.pi*np.cumsum(48+50*np.exp(-t/.04))/SR)*np.exp(-t/.16)),(0,.7,bp(noise(.7),120,1400)*np.exp(-t/.05)),(.1,.25,bp(noise(.6),300,2600)*np.exp(-T(.6)/.16)*(rng.random(int(.6*SR))>.985).astype(float)*7)),1.3,.4)
-g['finish']=verb(mix(2,(0,.8,organ([N(45),N(57),N(60),N(64)],1.7)),(0,.4,bell(220,1.8,.9,.5))),1.8,.4)
-g['pb']=verb(mix(3.6,(0,.6,organ([N(45),N(57),N(60),N(64)],.75,r=.12)),(.65,.6,organ([N(41),N(57),N(60),N(65)],.75,r=.12)),(1.3,.75,organ([N(45),N(57),N(61),N(64),N(69)],2.1,r=.8)),*[(1.3+i*.24,.42,bell(N(m),1.8,.8,.8)) for i,m in enumerate([81,76,73,69,81,76,73])]),2.2,.45)
-K['graveyard']=g
+# ---- Clean: a stopwatch click with bright chimes on top
+g={};click=lambda p=1:clack(1.5*p)*.8
+chime=lambda m,d=.8:(np.sin(2*np.pi*N(m)*T(d))*np.exp(-T(d)/.24)+.3*np.sin(2*np.pi*N(m)*2*T(d))*np.exp(-T(d)/.14)+.1*np.sin(2*np.pi*N(m)*3*T(d))*np.exp(-T(d)/.06))*np.minimum(1,T(d)/.002)*.6
+pad=lambda L,d:sum(np.sin(2*np.pi*N(m)*T(d)*(1+k*.0004))+.35*np.sin(4*np.pi*N(m)*T(d)) for k,m in enumerate(L))/len(L)*np.minimum(1,T(d)/.02)*np.exp(-T(d)/(d*.45))*.8
+g['start']=verb(mix(.7,(0,.9,click()),(0,.6,chime(76)),(.07,.7,chime(83))),.7,.16,tail=.25)
+g['split']=verb(mix(.45,(0,1,click()),(.004,.55,chime(83,.4))),.5,.12,tail=.2)
+g['behind']=verb(mix(.5,(0,1,click(.7)),(.004,.55,chime(69,.35)),(.09,.6,chime(65,.4))),.5,.12,tail=.2)
+g['gold']=verb(mix(1.1,(0,.8,click()),*[(i*.055,.55,chime(m)) for i,m in enumerate([76,80,83,88,92])]),.9,.22,tail=.35)
+g['undo']=verb(mix(.35,(0,.5,chime(79,.25)),(.06,.5,chime(74,.25))),.4,.1,tail=.15);g['skip']=verb(mix(.35,(0,.5,chime(74,.25)),(.06,.5,chime(79,.25))),.4,.1,tail=.15)
+g['pause']=verb(mix(.35,(0,.9,click(.75)),(.01,.35,chime(71,.3))),.4,.1,tail=.15);g['resume']=verb(mix(.35,(0,.9,click()),(.01,.35,chime(76,.3))),.4,.1,tail=.15)
+g['reset']=verb(mix(.6,(0,.9,click(.6)),(.06,.7,click(.45)),(.02,.8,sweep(.32,2600,300,.25)*1.3)),.5,.12,tail=.2)
+g['finish']=verb(mix(1.6,(0,.8,click()),(0,.8,pad([57,64,69,73],1.5)),(.02,.4,chime(81))),1.,.2,tail=.4)
+g['pb']=verb(mix(3.,(0,.7,click()),*[(i*.11,.55,chime(m)) for i,m in enumerate([69,73,76,81])],(.46,.8,pad([57,64,69,73,76],2.3)),*[(.46+i*.09,.5,chime(m,1.2)) for i,m in enumerate([81,85,88,93,97,100])]),1.3,.26,tail=.5)
+K['clean']=g
 # ---- Arcade
 a={};arp=lambda ms,st=.055,d=.13,du=.25,dec=.09:mix(st*len(ms)+d+.1,*[(i*st,.7,sq(N(m),d,du,dec)) for i,m in enumerate(ms)])
 a['start']=dry(arp([57,64,69,76],.07,.16));a['split']=dry(mix(.3,(0,.7,sq(N(76),.07,.25,.08)),(.06,.7,sq(N(83),.2,.25,.09))))
@@ -140,6 +141,7 @@ K['common']=S_
 LV=dict(start=.8,split=.72,behind=.72,gold=.85,undo=.5,skip=.5,pause=.55,resume=.55,reset=.75,finish=.85,pb=.95);LV.update({'break':.6,'back':.75})
 tot=0
 for k,v in K.items():
+    if ONLY and k not in ONLY:continue
     assert k=='common' or set(v)|{'break','back'}==set(LV),k
     for e,x in v.items():
         w=int(.03*SR);x=x-x.mean(0);env=np.abs(x).max(1);last=np.nonzero(env>env.max()*.003)[0][-1];x=x[:last+1].copy();f=min(len(x),int(.05*SR));x[-f:]*=np.linspace(1,0,f)[:,None]
@@ -149,3 +151,8 @@ for k,v in K.items():
         wavfile.write(f'{OUT}/{k}-{e}.wav',SR,(x*32767).astype(np.int16));n=os.path.getsize(f'{OUT}/{k}-{e}.wav');tot+=n
         print(f'{k:11}{e:8}{len(x)/SR:5.2f}s peak {np.abs(x).max():.2f} onset {on:5.1f}ms',end=' | ' if e!='pb' else '\n')
 print(tot/1e6,'MB')
+
+# ---- the opening: a rush of air, a click, and a rising chord
+if not ONLY or 'open' in ONLY:
+    x=verb(mix(2.5,(0,.9,sweep(.55,300,5200,.8)*1.6),(.42,.8,click(.8)),(.42,.8,pad([45,57,64,69,73],2.)),*[(.44+i*.08,.42,chime(m,1.2)) for i,m in enumerate([69,76,81,85,88])]),1.4,.28,tail=.5)
+    x=x/np.abs(x).max()*.6;n=int(.25*SR);x[-n:]*=np.linspace(1,0,n)[:,None];wavfile.write(os.path.join(OUT,'..','splash','open.wav'),SR,(x*32767).astype(np.int16))

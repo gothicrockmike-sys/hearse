@@ -16,6 +16,11 @@ export class Player extends EventTarget{
  rate(r){if(this.v)this.v.playbackRate=r;else this.y?.setPlaybackRate?.(r);}
  volume(x){this.muted=!x;if(this.v){this.v.muted=!x;this.v.volume=x/100;}else if(this.ready){x?this.y.unMute():this.y.mute();this.y.setVolume(x);}}
 }
+// Show only part of a video, for a recording of a whole stream where the game is just one corner of it. Amounts are percent cut from each side.
+export const cropOf=(v=vid())=>{const c={l:0,r:0,t:0,b:0,...v.crop};return c.l+c.r>95||c.t+c.b>95?{l:0,r:0,t:0,b:0}:c;};
+export const shapeOf=(p,c=cropOf())=>{const w=p?.v?.videoWidth||16,h=p?.v?.videoHeight||9;return w*(100-c.l-c.r)/(h*(100-c.t-c.b));};
+export function cropTo(host,p){host.style.overflow='hidden';const f=()=>{const e=host.firstElementChild,W=host.clientWidth,H=host.clientHeight;if(!e||!W||!H)return;const c=cropOf(),a=shapeOf(p,c),w=Math.min(W,H*a),h=w/a,fw=w*100/(100-c.l-c.r),fh=h*100/(100-c.t-c.b);e.style.cssText=`position:absolute;object-fit:fill;max-width:none;width:${fw}px;height:${fh}px;left:${(W-w)/2-fw*c.l/100}px;top:${(H-h)/2-fh*c.t/100}px;clip-path:inset(${c.t}% ${c.r}% ${c.b}% ${c.l}%)`;};
+ new ResizeObserver(f).observe(host);new MutationObserver(f).observe(host,{childList:true});p.addEventListener('ready',f);on('cfg',k=>k.includes('video')&&f());f();return f;}
 export const DEFVID={src:null,start:0,mode:'time',vol:0,big:true,frame:true};
 export const vid=()=>({...DEFVID,...cfg.video});
 // Where the PB video should be right now, in seconds. hold = the PB had already split here, so wait for you.

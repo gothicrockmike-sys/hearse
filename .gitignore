@@ -1,4 +1,5 @@
-data/
+data/*
+!data/layouts/
 *.log
 *.lss
 *.tmp

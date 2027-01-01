@@ -1,8 +1,8 @@
-// Sounds for the timer. They play from the Hearse window itself, so they are never doubled by the stream pages.
+// Sounds for the timer. They play from the Paceline window itself, so they are never doubled by the stream pages.
 import {cfg,on,call} from './core.js';
-export const KITS={graveyard:['Graveyard','coffin knocks, church bells and an organ'],midnight:['Midnight guitar','clean strings with chorus and echo'],typewriter:['Typewriter','keys, bells and the carriage'],arcade:['Arcade','square waves and big jingles'],musicbox:['Music box','little tines from a dusty attic'],drums:['Drum kit','kicks, toms and crashes']};
+export const KITS={clean:['Clean','crisp clicks and bright chimes'],midnight:['Guitar','clean strings with chorus and echo'],typewriter:['Typewriter','keys, bells and the carriage'],arcade:['Arcade','square waves and big jingles'],musicbox:['Music box','small, bright tines'],drums:['Drum kit','kicks, toms and crashes'],graveyard:['Graveyard','coffin knocks, church bells and an organ']};
 export const EVENTS=[['start','Start'],['split','Split'],['behind','Split while behind'],['gold','Gold split'],['undo','Undo split'],['skip','Skip split'],['pause','Pause'],['resume','Resume'],['reset','Reset'],['finish','Finish without a PB'],['pb','New personal best'],['break','A break starts'],['back','The break is over']];
-export const DEFSFX={on:true,vol:55,kit:'graveyard',own:{},off:{}};
+export const DEFSFX={on:true,vol:55,kit:'clean',own:{},off:{}};
 export const sfx=()=>({...DEFSFX,...cfg.sfx,own:{...cfg.sfx?.own},off:{...cfg.sfx?.off}});
 let ctx,gain,playing;const cache=new Map();
 export const srcOf=(ev,c=sfx())=>c.own[ev]?.url||`/s/${ev==='break'||ev==='back'?'common':c.kit}-${ev}.wav`;

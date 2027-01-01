@@ -1,15 +1,15 @@
-# Draws the Hearse mark at every size Windows asks for. Small sizes drop detail and get thicker lines, so they stay readable.
+# Draws the Paceline mark at every size Windows asks for. Small sizes drop detail and get thicker lines, so they stay readable.
 import struct,io
 from playwright.sync_api import sync_playwright
 from PIL import Image
 def svg(n):
- small=n<=24;sw=15 if small else 11 if n<=48 else 8.5
- c='M43 6H85L118 46 99 122H29L10 46Z'
- inner='' if small else '<path d="M49.5 18.5H78.5L104 49.5 89.5 110H38.5L24 49.5Z" fill="none" stroke="#f9a8c4" stroke-opacity=".32" stroke-width="2"/>'
- cy=60 if small else 53;r=29 if small else 25
- clock=f'<circle cx="64" cy="{cy}" r="{r}" fill="#fff"/><path d="M64 {cy}V{cy-r}A{r} {r} 0 0 1 {64+r*.866:.2f} {cy+r*.5:.2f}Z" fill="#ffc83d"/><path d="M64 {cy-r*.68:.1f}V{cy}L{64+r*.52:.1f} {cy+r*.3:.1f}" fill="none" stroke="#1d1130" stroke-width="{8 if small else 5.6}" stroke-linecap="round" stroke-linejoin="round"/>'
- cross='' if small else '<path d="M60.5 86H67.5V91.5H73V98H67.5V108H60.5V98H55V91.5H60.5Z" fill="#f9a8c4"/>'
- return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="{n}" height="{n}"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1c5c"/><stop offset="1" stop-color="#130a22"/></linearGradient><linearGradient id="e" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc3d8"/><stop offset="1" stop-color="#ee7fa8"/></linearGradient></defs><path d="{c}" fill="url(#g)" stroke="url(#e)" stroke-width="{sw}" stroke-linejoin="round"/>{inner}{clock}{cross}</svg>'
+ small=n<=24;sw=13 if small else 9.5 if n<=48 else 8
+ cy=70;r=46 if small else 47;ri=r-sw/2-(4 if small else 7)
+ top='<path d="M50 6H78V17H70V25H58V17H50Z" fill="#e8edf5"/>'+('' if small else '<path d="M99 24 108 33" stroke="#e8edf5" stroke-width="9" stroke-linecap="round"/>')
+ a=f'<circle cx="64" cy="{cy}" r="{r}" fill="#101318" stroke="url(#e)" stroke-width="{sw}"/>'
+ w=f'<path d="M64 {cy}V{cy-ri:.1f}A{ri:.1f} {ri:.1f} 0 0 1 {64+ri*.866:.2f} {cy+ri*.5:.2f}Z" fill="#ffc83d"/>'
+ h=f'<path d="M64 {cy-ri*.78:.1f}V{cy}L{64+ri*.6:.1f} {cy+ri*.346:.1f}" fill="none" stroke="#fff" stroke-width="{10 if small else 7}" stroke-linecap="round" stroke-linejoin="round"/>'
+ return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="{n}" height="{n}"><defs><linearGradient id="e" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6aa9ff"/><stop offset="1" stop-color="#2468d6"/></linearGradient></defs>{top}{a}{w}{h}</svg>'
 S=[16,20,24,32,40,48,64,96,128,256]
 if __name__=='__main__':
  ims={}
@@ -30,10 +30,10 @@ if __name__=='__main__':
   else:blobs.append(bmp(ims[n]))
  out=struct.pack('<HHH',0,1,len(S));off=6+16*len(S)
  for n,d in zip(S,blobs):out+=struct.pack('<BBBBHHII',n%256,n%256,0,0,1,32,len(d),off);off+=len(d)
- open('hearse.ico','wb').write(out+b''.join(blobs));open('hearse.svg','w').write(svg(128))
+ open('paceline.ico','wb').write(out+b''.join(blobs));open('paceline.svg','w').write(svg(128))
  W=Image.new('RGB',(860,280),(32,32,38));x=8
  for n in S[::-1]:W.paste(ims[n],(x,8),ims[n]);x+=n+10
  x=280
  for n in (16,20,24,32):
   j=ims[n].resize((n*4,n*4),Image.NEAREST);W.paste(j,(x,146),j);x+=n*4+12
- W.save('icon-sizes.png');chk=Image.open('hearse.ico');print(sorted(chk.info['sizes']),len(out)+sum(map(len,blobs)));[chk.ico.getimage(s).load() for s in chk.info['sizes']]
+ W.save('icon-sizes.png');chk=Image.open('paceline.ico');print(sorted(chk.info['sizes']),len(out)+sum(map(len,blobs)));[chk.ico.getimage(s).load() for s in chk.info['sizes']]

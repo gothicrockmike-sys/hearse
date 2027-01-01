@@ -1,33 +1,33 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><title>Hearse stats</title><link rel="stylesheet" href="timer.css">
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Paceline stats</title><link rel="stylesheet" href="timer.css">
 <style>html,body{margin:0;height:100%;background:transparent;overflow:hidden}
 .box{position:fixed;inset:0;container-type:size}.st{font-size:min(100cqw/53,100cqh/12.8);width:53em;height:12.8em;box-sizing:border-box;display:grid;grid-template-columns:repeat(4,1fr);align-items:center;background:linear-gradient(var(--bg),var(--bg2));border:.16em solid var(--sep);border-radius:.8em;color:var(--tx);font-family:Barlow,sans-serif;text-align:center}
 .st[hidden]{display:none}.st>div{padding:.2em 0;position:relative}.st>div+div:before{content:'';position:absolute;left:0;top:18%;bottom:18%;width:.14em;background:color-mix(in srgb,var(--sep) 40%,transparent)}
 .st b{display:block;font:800 6.2em/1 'Big Shoulders Display',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}.st span{display:block;font-weight:600;font-size:2.35em;line-height:1.15;color:var(--dim)}
 .st .gold b{color:var(--gold)}.st .up b{animation:up .7s ease-out}@keyframes up{0%{transform:none}30%{transform:scale(1.28)}100%{transform:none}}@media (prefers-reduced-motion:reduce){.st .up b{animation:none}}
-/* In a taller box (530 by 200) there is room for the ghost walk under the numbers. */
-.walk{display:none}@container (max-aspect-ratio:3.3){.st{font-size:min(100cqw/53,100cqh/20);height:20em;grid-template-rows:12.2em 1fr;align-items:center}.st>.walk{display:block;grid-column:1/-1;position:relative;align-self:stretch;padding:0;margin:0 2.2em}.st>.walk:before{display:none}}
-.walk i{position:absolute;bottom:1.1em;width:var(--w);aspect-ratio:20/26;transform:translateX(-50%);color:color-mix(in srgb,var(--sep) 38%,var(--bg));transition:color .4s}.walk svg{width:100%;height:100%;display:block;fill:currentColor}
-.walk i.ag{color:var(--ag)}.walk i.bl{color:var(--bl)}.walk i.gd{color:var(--gold)}.walk i.sk{opacity:.5}.walk i.now{color:var(--sep)}.walk i.pop svg{animation:up .7s ease-out;transform-origin:bottom}
-.walk u{position:absolute;left:0;right:0;bottom:1em;height:.16em;background:color-mix(in srgb,var(--sep) 60%,transparent)}
-.walk em{position:absolute;bottom:1.7em;width:3.9em;height:3.9em;margin-left:-1.95em;color:var(--tx);transition:left .25s linear;filter:drop-shadow(0 0 .25em var(--bg)) drop-shadow(0 0 .12em var(--bg))}.walk em svg{animation:bob 1.8s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-.45em)}}@media (prefers-reduced-motion:reduce){.walk em svg{animation:none}}</style>
-<body><div class="box"><div class="st" hidden><div><b></b><span>Attempts</span></div><div><b></b><span>Session</span></div><div><b></b><span>Finished</span></div><div class="gold"><b></b><span>Golds</span></div><div class="walk"></div></div></div>
+/* In a taller box (530 by 200) there is room for the route under the numbers. */
+.route{display:none}@container (max-aspect-ratio:3.3){.st{font-size:min(100cqw/53,100cqh/20);height:20em;grid-template-rows:12.2em 1fr;align-items:center}.st>.route{display:block;grid-column:1/-1;position:relative;align-self:stretch;padding:0;margin:0 2.2em}.st>.route:before{display:none}}
+.route i{position:absolute;bottom:1.1em;width:var(--w);aspect-ratio:20/26;transform:translateX(-50%);color:color-mix(in srgb,var(--sep) 38%,var(--bg));transition:color .4s}.route svg{width:100%;height:100%;display:block;fill:currentColor}
+.route i.ag{color:var(--ag)}.route i.bl{color:var(--bl)}.route i.gd{color:var(--gold)}.route i.sk{opacity:.5}.route i.now{color:var(--sep)}.route i.pop svg{animation:up .7s ease-out;transform-origin:bottom}
+.route u{position:absolute;left:0;right:0;bottom:1em;height:.16em;background:color-mix(in srgb,var(--sep) 60%,transparent)}
+.route em{position:absolute;bottom:1.7em;width:3.9em;height:3.9em;margin-left:-1.95em;color:var(--tx);transition:left .25s linear;filter:drop-shadow(0 0 .25em var(--bg)) drop-shadow(0 0 .12em var(--bg))}.route em svg{animation:bob 1.8s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-.45em)}}@media (prefers-reduced-motion:reduce){.route em svg{animation:none}}</style>
+<body><div class="box"><div class="st" hidden><div><b></b><span>Attempts</span></div><div><b></b><span>Session</span></div><div><b></b><span>Finished</span></div><div class="gold"><b></b><span>Golds</span></div><div class="route"></div></div></div>
 <script type="module">
-// The run in numbers the timer does not show, for the stream. Everything comes from Hearse; this page only counts tonight's golds.
+// The run in numbers the timer does not show, for the stream. Everything comes from Paceline; this page only counts this session's golds.
 import {connect,state,on,look,now} from './core.js';import {MARKS} from './art.js';
 const el=document.querySelector('.st'),B=[...el.querySelectorAll('b')];let cur=0,gold=0,key='';
-const read=()=>{try{const v=JSON.parse(localStorage.getItem('hearse-golds')||'{}');return v.key===key?v.n:0;}catch{return 0;}},keep=()=>{try{localStorage.setItem('hearse-golds',JSON.stringify({key,n:gold}));}catch{}};
-const paint=()=>{const l=look();for(const [k,x] of Object.entries({bg:l.c.bg,bg2:l.c.bg2,tx:l.c.text,dim:l.c.dim,sep:l.c.sep,gold:l.c.gold,ag:l.c.ahead,bl:l.c.behind}))el.style.setProperty('--'+k,x);};
+const read=()=>{try{const v=JSON.parse(localStorage.getItem('paceline-golds')||'{}');return v.key===key?v.n:0;}catch{return 0;}},keep=()=>{try{localStorage.setItem('paceline-golds',JSON.stringify({key,n:gold}));}catch{}};
+const paint=()=>{const l=look();el.dataset.border=l.border;el.style.setProperty('--ac',l.c.accent);for(const [k,x] of Object.entries({bg:l.c.bg,bg2:l.c.bg2,tx:l.c.text,dim:l.c.dim,sep:l.c.sep,gold:l.c.gold,ag:l.c.ahead,bl:l.c.behind}))el.style.setProperty('--'+k,x);};
 const put=(i,v)=>{v=String(v);const b=B[i];if(b.textContent===v)return;const was=b.textContent;b.textContent=v;if(was!==''&&+v>+was){const p=b.parentNode;p.classList.remove('up');void p.offsetWidth;p.classList.add('up');}};
 on('state',({s})=>{const k=s.game+'|'+s.cat+'|'+Math.round(s.sessionStart);if(k!==key){key=k;gold=read();cur=0;}
  // Golds in the run so far are counted from the splits themselves, so undoing one takes it back.
  if(s.phase==='NotRunning'){if(cur){gold+=cur;cur=0;keep();}}else cur=s.segs.filter(x=>x.g).length;
- put(0,s.attempts);put(1,s.session);put(2,s.finished);put(3,gold+cur);el.hidden=false;stones(s);});
-// The ghost walk: one gravestone for each split. A stone lights up when you pass it, and the ghost drifts toward the next one as the segment goes on.
-const W=document.querySelector('.walk'),STONE='<svg viewBox="0 0 20 26"><path fill-rule="evenodd" d="M1 26V10C1-3 19-3 19 10V26ZM8.7 6V9.2H5.8V11.8H8.7V19H11.3V11.8H14.2V9.2H11.3V6Z"/></svg>';let count=-1,ghost;
+ put(0,s.attempts);put(1,s.session);put(2,s.finished);put(3,gold+cur);el.hidden=false;flags(s);});
+// The route: one flag for each split. A flag lights up when you pass it, and the runner heads for the next one as the segment goes on.
+const W=document.querySelector('.route'),FLAG='<svg viewBox="0 0 20 26"><path d="M3 1H5.4V26H3ZM6.6 2H19L15.6 7.500 19 13H6.600Z"/></svg>';let count=-1,runner;
 const spot=k=>5+(k+1)*92/Math.max(1,count);
-function stones(s){const g=s.segs;if(g.length!==count){count=g.length;W.style.setProperty('--w',Math.min(2.7,30/count)+'em');W.innerHTML='<u></u>'+g.map((x,k)=>`<i style="left:${spot(k)}%">${STONE}</i>`).join('')+`<em><svg viewBox="0 0 24 24">${MARKS.ghost.d}</svg></em>`;ghost=W.querySelector('em');}
+function flags(s){const g=s.segs;if(g.length!==count){count=g.length;W.style.setProperty('--w',Math.min(2.7,30/count)+'em');W.innerHTML='<u></u>'+g.map((x,k)=>`<i style="left:${spot(k)}%">${FLAG}</i>`).join('')+`<em><svg viewBox="0 0 24 24">${MARKS.runner.d}</svg></em>`;runner=W.querySelector('em');}
  const run=s.phase!=='NotRunning';W.querySelectorAll('i').forEach((e,k)=>{const x=g[k],past=run&&k<s.idx;const c=!past?(run&&k===s.idx?'now':''):x.s==null?'sk':x.g?'gd':x.c==null||x.s<=x.c?'ag':'bl';if(c!==(e.dataset.c||'')){e.dataset.c=c;e.className=c;if(past&&c!=='sk')e.classList.add('pop');}});move();}
-function move(){if(!ghost||!state)return;const g=state.segs,i=state.idx;let p=-1;if(state.phase!=='NotRunning'&&i>=0){p=i-1;if(i<g.length){let from=0;for(let k=i-1;k>=0;k--)if(g[k].s!=null){from=g[k].s;break;}const goal=(g[i].c??g[i].pb)-from;if(goal>0)p+=Math.max(0,Math.min(.9,(now()-from)/goal*.9));}}ghost.style.left=(p<0?1.5+(spot(0)-1.5)*(p+1):spot(p))+'%';}
+function move(){if(!runner||!state)return;const g=state.segs,i=state.idx;let p=-1;if(state.phase!=='NotRunning'&&i>=0){p=i-1;if(i<g.length){let from=0;for(let k=i-1;k>=0;k--)if(g[k].s!=null){from=g[k].s;break;}const goal=(g[i].c??g[i].pb)-from;if(goal>0)p+=Math.max(0,Math.min(.9,(now()-from)/goal*.9));}}runner.style.left=(p<0?1.5+(spot(0)-1.5)*(p+1):spot(p))+'%';}
 setInterval(move,250);
 on('cfg',paint);on('link',v=>{if(!v)el.hidden=true;});paint();connect();
 </script></body></html>

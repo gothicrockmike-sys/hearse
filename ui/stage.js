@@ -1,7 +1,7 @@
 // Emotes that pop up on stream. One light element each, moved by the graphics card, and removed when done.
 import {cfg,on} from './core.js';
 import {emoteSrc,EMOTES} from './art.js';
-export const DEFEMO={size:22,style:'float',many:1,where:'full',list:['boo','love','cry','rage','sleepy','coffee','skull','gg','rose','bat','clock','gold','pumpkin','cheers','vinyl','thirsty','spooked','onfire'].map(id=>({id,n:EMOTES[id].n,src:id})),on:{gold:'gold',pb:'love',finish:'gg',reset:'',start:''}};
+export const DEFEMO={size:22,style:'float',many:1,where:'full',list:['hype','love','cry','rage','sleepy','coffee','again','gg','trophy','zoom','clock','gold','choke','cheers','vinyl','thirsty','spooked','onfire'].map(id=>({id,n:EMOTES[id].n,src:id})),on:{gold:'gold',pb:'love',finish:'gg',reset:'',start:''}};
 export const emo=()=>({...DEFEMO,...cfg.emotes,on:{...DEFEMO.on,...cfg.emotes?.on}});
 export const STYLES={float:'Float up',pop:'Pop in place',rain:'Rain down',dash:'Dash across',slam:'Big slam'};
 const pre=new Map();export const preload=()=>{for(const e of emo().list)if(!pre.has(e.src)){const i=new Image();i.src=emoteSrc(e.src);pre.set(e.src,i);}};

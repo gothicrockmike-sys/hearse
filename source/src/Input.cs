@@ -1,12 +1,12 @@
 // Finds every keyboard, pedal, button box, pad, stick and MIDI device by itself, and tells them apart, using Windows Raw Input.
 // It keeps no record of what you type: a press is dropped at once unless it is one of your binds, or the Inputs page is open and listening.
 using System;using System.Collections.Generic;using System.IO;using System.Linq;using System.Runtime.InteropServices;using System.Text;using System.Text.RegularExpressions;using System.Windows.Forms;using Microsoft.Win32.SafeHandles;
-namespace Hearse { using Map=Dictionary<string,object>;
+namespace Paceline { using Map=Dictionary<string,object>;
  public class Bind { public string Act,Dev,Ctl; }
  public class Dev { public IntPtr H; public string Path,Name,Kind,Key; public int Type,Vid,Pid,Page,Usage; public IntPtr Pre; public int Len; public Hid.Value[] Vals; public HashSet<string> Down=new HashSet<string>(); public Dictionary<int,double> Rest=new Dictionary<int,double>(); }
  public class Input : NativeWindow {
   public Action<string> Act; public Action<Map> Tell; public Func<bool> Muted; public volatile bool Listen; List<Bind> binds=new List<Bind>(); readonly Dictionary<IntPtr,Dev> devs=new Dictionary<IntPtr,Dev>(); readonly HashSet<uint> usages=new HashSet<uint>(); bool mouse,wantHid; readonly Dictionary<int,IntPtr> midi=new Dictionary<int,IntPtr>(); readonly Dictionary<IntPtr,Dev> midiDev=new Dictionary<IntPtr,Dev>(); bool useMidi; byte[] buf=new byte[4096]; System.Windows.Forms.Timer soon; bool first=true;
-  public void Start(){ CreateHandle(new CreateParams{Caption="Hearse input"}); soon=new System.Windows.Forms.Timer{Interval=250}; soon.Tick+=(a,b)=>{ soon.Stop(); try{ Scan(); }catch(Exception e){ Log.Write("scan: "+e); } }; Scan(); }
+  public void Start(){ CreateHandle(new CreateParams{Caption="Paceline input"}); soon=new System.Windows.Forms.Timer{Interval=250}; soon.Tick+=(a,b)=>{ soon.Stop(); try{ Scan(); }catch(Exception e){ Log.Write("scan: "+e); } }; Scan(); }
   public void SetBinds(IEnumerable<Bind> b,bool midiOn){ binds=b.ToList(); useMidi=midiOn; wantHid=binds.Any(x=>x.Ctl!=null&&"BCHA".IndexOf(x.Ctl[0])>=0); bool m=Listen||binds.Any(x=>x.Ctl.StartsWith("M")); if(m!=mouse){ mouse=m; Register(1,2,!m); } Midi(); }
   public void Listening(bool on){ Listen=on; SetBinds(binds,useMidi); }
   void Register(ushort page,ushort usage,bool off=false){ var r=new[]{new Win.RID{Page=page,Usage=usage,Flags=off?1u:0x2100u,Target=off?IntPtr.Zero:Handle}}; if(!Win.RegisterRawInputDevices(r,1,Marshal.SizeOf(typeof(Win.RID)))) Log.Write("register "+page+"/"+usage+" failed "+Marshal.GetLastWin32Error()); }
@@ -61,6 +61,15 @@ namespace Hearse { using Map=Dictionary<string,object>;
   public static Value[] Values(IntPtr p){ var c=new byte[64]; if(HidP_GetCaps(p,c)!=0x110000) return new Value[0]; ushort n=BitConverter.ToUInt16(c,48); if(n==0) return new Value[0]; var b=new byte[72*n]; if(HidP_GetValueCaps(0,b,ref n,p)!=0x110000) return new Value[0]; var l=new List<Value>(); for(int i=0;i<n;i++){ int o=i*72; bool range=b[o+12]!=0; int a=BitConverter.ToUInt16(b,o+56),z=range?BitConverter.ToUInt16(b,o+58):a; for(int u=a;u<=z&&u<a+32;u++) l.Add(new Value{Page=BitConverter.ToUInt16(b,o),Report=b[o+2],Link=BitConverter.ToUInt16(b,o+6),Bits=BitConverter.ToUInt16(b,o+18),Min=BitConverter.ToInt32(b,o+40),Max=BitConverter.ToInt32(b,o+44),Usage=u}); } return l.ToArray(); }
  }
  public static class Win {
+  // Plain pointers, not strings: Windows hands back its own memory here, and .NET would free a string it did not make.
+  [StructLayout(LayoutKind.Sequential)] struct WC{ public uint Style; public IntPtr Proc; public int Cls,Wnd; public IntPtr Inst,Icon,Cursor,Brush,Menu,Name; }
+  [DllImport("user32.dll",SetLastError=true,EntryPoint="RegisterClassW",ExactSpelling=true)] static extern ushort RegisterClass(ref WC c);
+  [DllImport("user32.dll",EntryPoint="GetClassInfoW",ExactSpelling=true)] static extern bool GetClassInfo(IntPtr i,[MarshalAs(UnmanagedType.LPWStr)] string n,out WC c);
+  [DllImport("user32.dll")] static extern IntPtr LoadCursor(IntPtr i,IntPtr n);
+  [DllImport("kernel32.dll",CharSet=CharSet.Unicode)] static extern IntPtr GetModuleHandle(string n);
+  [DllImport("kernel32.dll",CharSet=CharSet.Ansi,BestFitMapping=false)] static extern IntPtr GetProcAddress(IntPtr m,string n);
+  // A window class of our own for the timer to build on. Null if Windows won't have it, and then the usual one is used.
+  public static string ObsClass(string name){ try{ var c=new WC{Style=0x4000|8,Proc=GetProcAddress(GetModuleHandle("user32.dll"),"DefWindowProcW"),Inst=GetModuleHandle(null),Cursor=LoadCursor(IntPtr.Zero,(IntPtr)32512),Name=Marshal.StringToHGlobalUni(name)}; if(c.Proc==IntPtr.Zero) return null; RegisterClass(ref c); WC o; if(GetClassInfo(IntPtr.Zero,name,out o)) return name; Log.Write("window class: not found"); }catch(Exception e){ Log.Write("window class: "+e.Message); } return null; }
   [StructLayout(LayoutKind.Sequential)] public struct RID{ public ushort Page,Usage; public uint Flags; public IntPtr Target; }
   [StructLayout(LayoutKind.Sequential)] public struct RIDL{ public IntPtr H; public uint Type; }
   [StructLayout(LayoutKind.Sequential,CharSet=CharSet.Unicode)] public struct MIDICAPS{ public ushort Mid,Pid; public uint Ver; [MarshalAs(UnmanagedType.ByValTStr,SizeConst=32)] public string Name; public uint Sup; }
@@ -84,6 +93,14 @@ namespace Hearse { using Map=Dictionary<string,object>;
   [DllImport("user32.dll")] public static extern short GetAsyncKeyState(int k);
   [DllImport("user32.dll")] public static extern int GetDpiForWindow(IntPtr h);
   [DllImport("user32.dll")] public static extern int GetDpiForSystem();
+  [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h,IntPtr a,int x,int y,int w,int t,uint f); public static void Above(IntPtr h){ try{ SetWindowPos(h,IntPtr.Zero,0,0,0,0,0x13); }catch(DllNotFoundException){}catch(EntryPointNotFoundException){} }
+  public delegate bool EnumProc(IntPtr h,IntPtr l); [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc f,IntPtr l); [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h,out uint pid); [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h); [DllImport("user32.dll")] static extern int GetWindowTextLength(IntPtr h);
+  // A window you could actually see or restore: visible and with a name.
+  public static bool HasWindow(int pid){ bool yes=false; EnumWindows((h,l)=>{ uint p; GetWindowThreadProcessId(h,out p); if(p==pid&&IsWindowVisible(h)&&GetWindowTextLength(h)>0){ yes=true; return false; } return true; },IntPtr.Zero); return yes; }
+  [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern int GetWindowText(IntPtr h,StringBuilder s,int n);
+  // The names of the windows you can see, with the program each belongs to. Used to find the game you have open.
+  public static List<KeyValuePair<string,string>> Titles(){ var l=new List<KeyValuePair<string,string>>(); var me=System.Diagnostics.Process.GetCurrentProcess().Id; EnumWindows((h,x)=>{ if(!IsWindowVisible(h)||GetWindowTextLength(h)<3) return true; uint p; GetWindowThreadProcessId(h,out p); if(p==me) return true; var b=new StringBuilder(300); GetWindowText(h,b,300); string n; try{ n=System.Diagnostics.Process.GetProcessById((int)p).ProcessName; }catch(Exception){ return true; } l.Add(new KeyValuePair<string,string>(n,b.ToString())); return true; },IntPtr.Zero); return l; }
+  public static double Dpi(){ try{ int d=GetDpiForSystem(); if(d>=96) return d/96.0; }catch(EntryPointNotFoundException){}catch(DllNotFoundException){} return 1; }
   [DllImport("user32.dll")] public static extern bool ReleaseCapture();
   [DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr h,int m,IntPtr w,IntPtr l);
   [DllImport("dwmapi.dll")] public static extern int DwmSetWindowAttribute(IntPtr h,int a,ref int v,int s);

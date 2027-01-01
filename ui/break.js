@@ -1,6 +1,6 @@
 // Breaks. A drink empties while you rest and is poured full again just before you come back.
 // The engine only keeps when the break began and how long it is, so every window and stream page shows the same thing.
-import {cfg,state,on,look} from './core.js';
+import {cfg,state,on,look,FONTS} from './core.js';
 import {Drink,DRINKS} from './drinks.js';
 import {esc} from './art.js';
 export const DEFBRK={drink:'coffee',mins:5,label:'Be right back',cover:true,follow:'run',every:60,autoEnd:true,stay:false,start:0,dur:0,last:0,now:''};
@@ -18,7 +18,7 @@ export class Sipper{
  tick(){const c=brk(),w=where(),l=w?w.level:resting(),was=this.d.level;this.el.classList.toggle('alive',look().move);this.d.show(drinkOf(c));const pour=!!w?.pour;if(!pour&&was!=null&&l>was+.04&&!w?.over){this.el.classList.add('refill');clearTimeout(this.rt);this.rt=setTimeout(()=>this.el.classList.remove('refill'),1300);}
   this.d.set(l,{pour,sip:was!=null&&!pour&&l<was-.012&&was-l<.6});this.after?.(w,c,l);}
 }
-export const paint=(el,l=look())=>{for(const [k,x] of Object.entries({bg:l.c.bg,bg2:l.c.bg2,tx:l.c.text,dim:l.c.dim,sep:l.c.sep,ac:l.c.accent,gold:l.c.gold}))el.style.setProperty('--'+k,x);};
+export const paint=(el,l=look())=>{for(const [k,x] of Object.entries({bg:l.c.bg,bg2:l.c.bg2,tx:l.c.text,dim:l.c.dim,sep:l.c.sep,ac:l.c.accent,gold:l.c.gold,bf:`"${(FONTS[l.titleFont]||FONTS.condensed)[0]}"`,bw:(FONTS[l.titleFont]||FONTS.condensed)[2]}))el.style.setProperty('--'+k,x);};
 // The whole break screen, sized from whatever box it is put in.
 export class BreakCard{
  constructor(host){this.host=host;const e=this.el=document.createElement('div');e.className='bcard';e.innerHTML='<div class="bin"><div class="bcup"></div><div class="btx"><div class="blab"></div><div class="btm"></div><div class="bsub"></div></div></div>';host.append(e);const $=s=>e.querySelector(s);

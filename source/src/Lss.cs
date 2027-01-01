@@ -1,6 +1,6 @@
 // Plain reader for .lss files, used only if LiveSplit's own parser (livesplit_core.dll) can't be loaded.
 using System;using System.Drawing;using System.Globalization;using System.IO;using System.Xml;using LiveSplit.Model;using LiveSplit.Model.Comparisons;
-namespace Hearse { static class Lss {
+namespace Paceline { static class Lss {
  static string T(XmlNode n,string k){ var x=n==null?null:n[k]; return x==null?"":x.InnerText.Trim(); }
  static TimeSpan? Sp(string s){ TimeSpan t; return s!=""&&TimeSpan.TryParse(s,CultureInfo.InvariantCulture,out t)?t:(TimeSpan?)null; }
  static Time Tm(XmlNode n){ return n==null?default(Time):new Time(Sp(T(n,"RealTime")),Sp(T(n,"GameTime"))); }

@@ -1,37 +1,75 @@
-﻿HEARSE 1.0
+﻿PACELINE 2.0
 A speedrun timer built on LiveSplit's core. Made by GothrockMike.
 
 
 START
 1. Unzip the whole folder somewhere you can save to, like your Desktop.
-2. Open Hearse.exe. Windows may warn you because the app is new and not signed. Press More info, then Run anyway.
-3. Press Menu, Open Splits, and pick your LiveSplit file (.lss).
-4. Press Menu, Settings, and set your keys, pedal or controller.
+2. Open Paceline.exe. Windows may warn you because the app is new and not signed. Press More info, then Run anyway.
+3. The setup guide opens and asks how your timer should look, what you run and which buttons you use. You can skip it, and Help in the right-click menu opens it again.
 
-Already use LiveSplit? Put the Hearse folder inside your LiveSplit folder before the first start, and it picks up your hotkeys and recent splits.
-Your splits stay normal .lss files, so you can go back to LiveSplit any time. Use one of them at a time, because both listen for the same hotkeys.
+
+KEYS IT STARTS WITH (the same as LiveSplit)
+Num 1  start and split        Num 4  previous comparison
+Num 2  skip split             Num 5  pause
+Num 3  reset                  Num 6  next comparison
+Num 8  undo split
+
+Already use LiveSplit? Put the Paceline folder inside your LiveSplit folder before the first start, and it picks up your own hotkeys and recent splits instead.
+Your splits stay normal .lss files, so you can go back to LiveSplit any time. Use one timer at a time, because both listen for the same keys.
+
+
+GAMES AND CATEGORIES
+Start typing a game on the Run page, or a short form such as sm64 or botw. Every game speedrun.com had when this version was made is in the list, over 52,000 of them, and it works offline. The categories come from speedrun.com when you pick a game, and are remembered.
+A new timer also picks the game up by itself from the windows you have open, emulators included. A console can't be seen from a PC, so there you type it. To switch this off, open the setup guide and untick it on the last step.
+
+
+STATS AND PRACTICE
+Right-click, Run Stats shows your PBs over time, where your runs end, and which splits have the most time to gain.
+Right-click, Practice runs one split or a stretch of them over and over with your usual keys. Your own attempts, golds and PB are not touched.
+
+
+THERUN.GG
+Settings, More, therun.gg puts your runs on the site live, so people and apps such as On Pace can follow them. It needs your upload key from therun.gg/livesplit.
+
+
+MAKE IT YOURS
+Right-click, Edit Layout changes the theme, fonts, colors, parts and separators. Click any part of the timer to edit it.
+Right-click, Open Layout has eight to start from: Simple, Classic, Standard, Brush, Finish Line, Minimal, Nocturne and Red Ink. It opens Hearse layouts too.
+Right-click, Edit Splits has an icon for each split and one for the category itself. SM64 Icons is a set for Super Mario 64 categories, extensions and courses.
+On the same page, Subcategories fill in from speedrun.com when it knows your category, and Your controller shows your controller and its color, stick, gate, bowl, gears, PCB and more beside the console on the timer.
+
+
+WORLD RECORD
+If your game and category are named exactly as on speedrun.com, the record shows up by itself. If not, open Edit Layout, click the World record part and pick the category.
+To race it, open Edit Splits and look under Race a record. You can pace against the record's time, open the runner's own splits file, or type their split times in.
 
 
 PUT IT ON STREAM (OBS or Streamlabs)
-Add a Browser Source, tick Local file, and pick a file from the "stream" folder inside your Hearse folder. Then set the size:
+Right-click, Settings, Stream. Add the things you want, drag them into place, then:
+Streamlabs  pick your scene and press Add to this scene.
+OBS         press Show me the file and drag that file onto the picture in OBS.
+You do that once. Changes you make later show on stream by themselves.
 
-Timer.html                  460 wide, as tall as your layout
-Timer with PB video.html    460 x 424
-Run stats.html              530 x 128, or 530 x 200 to add the ghost walk
-Spotify.html                800 x 200
-Break.html                  640 x 360
-Emotes.html                 1920 x 1080
-PB video.html               640 x 360
+Or set up each thing on its own:
+Add a Browser Source, tick Local file, and pick a file from the "stream" folder. It shows nothing when Paceline is closed, and comes back when you open it.
 
-A source shows nothing while Hearse is closed and comes back by itself when you open it.
+Timer                 460 wide, as tall as your layout
+Timer with PB video   460 x 424
+Timer bar             620 x 130
+Run stats             530 x 128, or 530 x 200 with the route
+Socials               420 x 100
+Spotify               800 x 200
+Break                 640 x 360
+Emotes                1920 x 1080
+PB video              640 x 360
 
 
 GOOD TO KNOW
-Right-click the timer for everything else, in LiveSplit's order.
-Hearse keeps your settings and backups in the "data" folder. To update, replace everything except that folder.
+Right-click, Help, What's New lists what changed in each version.
+Paceline keeps your settings and backups in the "data" folder. To update, replace everything except that folder.
 Never share your "data" folder. It holds your own settings.
 Spotify needs Spicetify, which is a separate free program.
-Hearse only talks to your own PC, except when you use Discord posting, speedrun.com records, YouTube videos, song covers or LiveSplit's auto splitters.
+Paceline only talks to your own PC, except when you use Discord posting, speedrun.com records, YouTube videos, song covers, therun.gg, the check for new versions or LiveSplit's auto splitters.
 
 
 NEEDS
@@ -39,6 +77,6 @@ Windows 10 or 11, 64-bit. If the window stays blank, install Microsoft's free "W
 
 
 CREDITS
-LiveSplit by Christopher Serr, Sergey Papushin and contributors (MIT License). Hearse is not made or endorsed by the LiveSplit team.
+LiveSplit by Christopher Serr, Sergey Papushin and contributors (MIT License). Paceline is not made or endorsed by the LiveSplit team.
 Everything else it uses is in Licenses.txt. The source code is in the "source" folder.
-Hearse itself is under the MIT License (see the LICENSE file), so you can change it and share your own version.
+Paceline itself is under the MIT License (see the LICENSE file), so you can change it and share your own version.

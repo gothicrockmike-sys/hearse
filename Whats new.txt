@@ -1,0 +1,51 @@
+﻿WHAT'S NEW IN PACELINE
+
+
+2.0   January 1, 2027
+- New timers start simple: title, splits, timer and previous segment, like LiveSplit. The old starting look is the Classic layout. If you already use Paceline, your look stays as it is.
+- A shorter right-click menu. Breaks, Spotify, video, emotes, sounds and sharing are under Extras, and window options are under View. Fewer tabs in the settings too, with the rest under More.
+- Game library: over 52,000 games to pick from, short forms such as sm64, and categories to click.
+- Finds your game by itself from the windows you have open.
+- Run stats: PBs over time, where runs end, and time you can gain.
+- Practice one split or a stretch of them without touching your real attempts.
+- Live runs and splits on therun.gg.
+- Your controller has a gate and a PCB, and more sticks, caps and springs to pick from.
+- Setup guide, under Help.
+- Tells you when a new version is out, if you want it to.
+
+1.7   January 1, 2027
+- Split trail: the glow around the split you are on is no longer cut off at the bottom.
+- Walk counters: the character starts fully inside the picture.
+- What's New opens this list.
+- The log keeps a short line for everyday messages, so real faults are easier to find.
+- Licenses are complete for every font.
+
+1.6   December 30, 2026
+- Overlay builder on the Stream page: add things, drag them into place, and put it on stream with one button for Streamlabs or one file for OBS.
+
+1.5   December 30, 2026
+- Race a record: pace against a time, another runner's splits file, or split times you type in.
+- New timer parts: ahead or behind, predicted finish, comparison time, total playtime, counter and other clock.
+- Subsplits, rainbow golds, days on long runs, movement, and a second comparison column.
+- Tidy up best segments that can't be right.
+- Works with tools made for LiveSplit Server, when you switch that on.
+- Clean sound set, and the Tech and Pixel fonts.
+
+1.4   December 30, 2026
+- Icon sets for over 150 games and genres.
+- Controllers for consoles beyond the N64.
+- Run counter for stream: star counter, split trail, walk and pace line.
+
+1.3   December 30, 2026
+- Subcategories, with choices from speedrun.com.
+- Your real PB, a derust PB, and a way to keep your time off stream.
+- Resize the timer from any edge or corner.
+- Controller names and colors.
+
+1.2   December 30, 2026
+- Your controller, shown beside the console.
+- SM64 Icons, and an icon for the category itself.
+- Starts with LiveSplit's own keys, so it works right away.
+
+1.0   December 30, 2026
+- First release. Hearse's features with a clean look of its own.

@@ -1,0 +1,45 @@
+// The rest of LiveSplit's toolbox on the Run page: comparisons of your own, splits from a record run, and tidying up.
+import {state,cfg,on,call,save,fmt,parse,comps,runKey,fullCat} from './core.js';
+import {$,$$,toast,tryIt,keep} from './app.js';
+import {esc} from './art.js';
+const tidy=n=>String(n).replace(/^-|^\{[^}]*\}\s*/,'');
+const PACE='World record pace';
+export const SHAPES=[['Best Segments','my best segments'],['Personal Best','my personal best'],['Average Segments','my average segments']];
+const shapeOf=()=>cfg.wrpace?.shape||'Best Segments';
+// The record's final time, spread over your splits the way your own times are spread. An estimate: speedrun.com keeps the final time, not the splits.
+export function paceTimes(total,shape){const ok=l=>l&&l.at(-1)>0&&l.filter(x=>x!=null).length;const l=[shape,'Best Segments','Personal Best','Average Segments'].map(k=>comps.v[k]).filter(ok)[0];if(!l){const n=state.segs.length;return n===1?[total]:null;}const k=total/l.at(-1);return l.map((x,i)=>x==null?null:i===l.length-1?total:Math.round(x*k));}
+const rec=()=>{const w=cfg.wr;return w?.time&&(!w.for||w.for===runKey(state))?w:null;};
+async function makePace(shape,quiet){const w=rec();if(!w)throw new Error('Add the World record part to your timer first, so there is a record to pace against.');const t=paceTimes(w.time,shape);if(!t)throw new Error('Your splits need times first, so the record can be spread over them.');const was=state.cmp;await call('cmpSet',{name:PACE,times:t});if(quiet&&was!==PACE)await call('compare',{v:was});save('wrpace',{shape,for:runKey(state),time:w.time});}
+// A new record moves the pace along with it.
+let busy=false;const follow=async()=>{const p=cfg.wrpace,w=state&&rec();if(busy||!p||!w||state.phase!=='NotRunning'||p.for!==runKey(state)||p.time===w.time||!comps.own.includes(PACE))return;busy=true;try{await makePace(p.shape,true);toast(`The record changed to ${fmt(w.time,w.time%1000?2:0)}, so your record pace moved with it.`);}catch{}busy=false;};
+export const startTools=()=>{on('cfg',k=>k.includes('wr')&&follow());on('comps',follow);};
+
+export function toolBox(host){let edit=null,openC=false,openT=false,found=null,sure='';
+ const draw=()=>{const s=state,idle=s.phase==='NotRunning',dis=idle?'':'disabled',w=rec(),own=comps.own,off=cfg.opts?.cmpOff||[];
+  host.innerHTML=`<details class="tlx" data-d="c" ${openC?'open':''}><summary>Race a record, or your own comparison</summary>${idle?'':'<p class="sub">Reset the timer to change these.</p>'}
+  <h4>World record pace</h4><p class="sub">${w?`${fmt(w.time,w.time%1000?2:0)} by ${esc(w.who||'unknown')}, spread over your splits.`:'Needs the World record part on your timer.'} speedrun.com keeps the final time but not the splits, so the times in between are an estimate.</p><div class="row gap"><label>Shaped like <select id="shape">${SHAPES.map(([k,n])=>`<option value="${k}" ${shapeOf()===k?'selected':''}>${n}</option>`).join('')}</select></label><button data-t="pace" ${w?dis:'disabled'}>${own.includes(PACE)?'Update it':'Race the record'}</button></div>
+  <h4>Real splits from another run</h4><p class="sub">Got the runner's splits file? Many runners share theirs. If not, type the split times in from the video of the run.</p><div class="row gap"><label>Call it <input id="cname" maxlength="40" value="" placeholder="${esc(w?.who||'Record run')}" style="width:170px"></label><button data-t="file" ${dis}>Open their splits file</button><button data-t="type" ${dis}>Type the times in</button></div>
+  ${edit?`<table class="edit" style="margin-top:12px"><thead><tr><th>${esc(edit.name)}</th><th class="n">Split time</th></tr></thead><tbody>${s.segs.map((g,i)=>`<tr><td>${esc(tidy(g.n))}</td><td class="n"><input class="t" data-ct="${i}" value="${edit.t[i]==null?'':fmt(edit.t[i],edit.t[i]%1000?2:0)}" placeholder="${i===s.segs.length-1?'needed':'optional'}" aria-label="${esc(g.n)}"></td></tr>`).join('')}</tbody></table><div class="row" style="margin-top:10px"><span class="sp"></span><button data-t="cancel">Cancel</button><button class="go" data-t="keep">Save times</button></div>`:''}
+  ${own.length?`<h4>Yours</h4><div class="own">${own.map(n=>`<div class="row"><b class="sp">${esc(n)}</b><span>${fmt(comps.v[n]?.at(-1),2)}</span><button data-use="${esc(n)}" ${s.cmp===n?'disabled':''}>${s.cmp===n?'In use':'Compare to this'}</button><button class="x" data-ed="${esc(n)}" ${dis}>Edit</button><button class="x" data-del="${esc(n)}" ${dis}>Remove</button></div>`).join('')}</div>`:''}
+  <h4>When you switch with a hotkey</h4><p class="sub">Untick the ones to skip.</p><div class="row gap">${s.cmps.map(c=>`<label><input type="checkbox" data-cyc="${esc(c)}" ${off.includes(c)?'':'checked'}> ${esc(c)}</label>`).join('')}</div></details>
+  <details class="tlx" data-d="t" ${openT?'open':''}><summary>Clean up these splits</summary>
+  <h4>Best segments that can't be right</h4><p class="sub">Finds segments from old attempts that make your sum of best too good to be true.</p><div class="row gap"><button data-t="scan" ${dis}>Look for them</button></div>${found?found.length?`<div class="own" style="margin-top:10px">${found.map((f,i)=>`<label class="row"><input type="checkbox" data-fx="${i}"><span class="sp">${esc(tidy(f.from))} to ${esc(tidy(f.to))} in ${fmt(f.t,2)}, from attempt ${f.run}${f.at?` on ${new Date(f.at).toLocaleDateString()}`:''}. Your sum of best says ${fmt(f.sob,2)}.</span></label>`).join('')}</div><div class="row" style="margin-top:10px"><button class="go" data-t="fix" ${dis}>Remove the ticked ones</button></div>`:'<p class="sub" style="margin-top:8px">Nothing looks wrong.</p>':''}
+  <h4>Start fresh</h4><p class="sub">Your file is copied to your backups first.</p><div class="row gap"><button data-t="history" ${dis}>${sure==='history'?'Yes, clear the history':'Clear attempt history'}</button><button data-t="times" ${dis}>${sure==='times'?'Yes, clear every time':'Clear all times'}</button></div><p class="hint" style="margin-top:8px">History is the list of past attempts. Clearing all times also removes your personal best and best segments.</p></details>`;};
+ draw();let sg='';const sig=()=>JSON.stringify([state.cmp,state.cmps,state.phase==='NotRunning',state.segs.map(x=>x.n),comps.own,cfg.wr?.time,cfg.wr?.for]);sg=sig();
+ const again=()=>{const n=sig();if(n===sg)return;sg=n;if(edit&&edit.t.length!==state.segs.length)edit=null;if(!host.contains(document.activeElement)||!/INPUT/.test(document.activeElement.tagName)||!edit)draw();};
+ for(const e of ['state','comps','cfg'])keep(on(e,again));
+ const name=()=>$('#cname',host).value.trim()||rec()?.who||'Record run';
+ host.addEventListener('toggle',e=>{const d=e.target.dataset?.d;if(d==='c')openC=e.target.open;if(d==='t')openT=e.target.open;},true);
+ host.onchange=e=>{e.stopPropagation();const t=e.target;if(t.dataset.cyc){const o=new Set(cfg.opts?.cmpOff||[]);t.checked?o.delete(t.dataset.cyc):o.add(t.dataset.cyc);if(state.cmps.every(c=>o.has(c))){t.checked=true;return toast('Leave at least one ticked.');}save('opts',{autosave:true,doubleTap:300,...cfg.opts,cmpOff:[...o]});}
+  if(t.dataset.ct){const v=parse(t.value);t.classList.toggle('bad',v===undefined);if(v!==undefined)edit.t[+t.dataset.ct]=v;}};
+ host.oninput=e=>e.stopPropagation();
+ host.onclick=async e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.use)return tryIt(()=>call('compare',{v:d.use}));if(d.del){await tryIt(()=>call('cmpDel',{name:d.del}),`${d.del} removed`);if(d.del===PACE)save('wrpace',null);edit=null;return draw();}if(d.ed){edit={name:d.ed,t:[...(comps.v[d.ed]||[])]};return draw();}
+  if(d.t!=='history'&&d.t!=='times')sure='';
+  switch(d.t){case 'pace':await tryIt(()=>makePace($('#shape',host).value),'You are now racing the world record pace.');return draw();
+   case 'file':{const r=await tryIt(()=>call('cmpFile',{name:name()}));if(r)toast(r.hit===r.of?`Every split matched. You are now racing ${name()}.`:`${r.hit} of ${r.of} splits matched by name. Rename splits to match theirs, or fill in the rest with Edit.`);return draw();}
+   case 'type':edit={name:name(),t:state.segs.map(()=>null)};draw();return $('[data-ct]',host)?.focus();case 'cancel':edit=null;return draw();
+   case 'keep':{if($('.bad',host))return toast('One of the times does not look right.');const r=await tryIt(()=>call('cmpSet',{name:edit.name,times:edit.t}),`Saved. You are now racing ${edit.name}.`);if(r)edit=null;return draw();}
+   case 'scan':found=(await tryIt(()=>call('clean',{})))?.left||null;return draw();
+   case 'fix':{const k=$$('[data-fx]',host).filter(x=>x.checked).map(x=>found[+x.dataset.fx].key);if(!k.length)return toast('Tick the ones to remove first.');const r=await tryIt(()=>call('clean',{fix:k}));if(r){found=r.left;toast(`${r.did} removed`,'Undo',()=>tryIt(()=>call('undoReset'),'Your splits are back'));}return draw();}
+   case 'history':case 'times':if(sure!==d.t){sure=d.t;return draw();}sure='';await tryIt(()=>call('clear',{what:d.t}));toast(d.t==='times'?'All times cleared':'Attempt history cleared','Undo',()=>tryIt(()=>call('undoReset'),'Your splits are back'));found=null;return draw();}};}

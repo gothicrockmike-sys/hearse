@@ -1,0 +1,4 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Paceline overlay</title><link rel="stylesheet" href="timer.css"><link rel="stylesheet" href="scene.css">
+<style>html,body{margin:0;height:100%;background:transparent;overflow:hidden}#s{position:fixed;inset:0}</style><body><div id="s"></div>
+<script type="module">import {connect,state,on} from './core.js';import {SceneView} from './scene.js';
+const id=new URLSearchParams(location.search).get('id')||'main',go=on('state',()=>{go();new SceneView(document.getElementById('s'),id);});connect();</script></body></html>
